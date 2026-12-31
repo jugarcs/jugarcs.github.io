@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>Bubble Blow: el juego que se juega soplando</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Sopla al micrófono y la burbuja sube. Para y cae. Un juego para móvil con 13 mundos y 156 niveles.">
+<meta name="theme-color" content="#ddf0f8">
+<link rel="icon" href="icono.png" type="image/png">
+<link rel="apple-touch-icon" href="icono-180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+<header class="banda"><div class="ancho">
+<a class="marca" href="./"><img src="icono.png" alt="" width="40" height="40">Bubble Blow</a>
+<nav aria-label="Principal"><a href="soporte.html">Soporte</a><a href="privacidad.html">Privacidad</a></nav>
+</div></header>
+<main>
+<div class="portada banda"><div class="ancho">
+<div><h1>Sopla y sube</h1>
+<p>Bubble Blow se juega con tu aliento. Soplas al móvil y la burbuja sube. Paras y cae. Lo que tiene pinchos la explota.</p>
+<p class="aviso">Próximamente en Google Play.</p></div>
+<div class="juguete"><canvas id="aire" width="840" height="840" aria-hidden="true"></canvas>
+<button type="button" id="soplar">Mantén pulsado para soplar</button>
+<p id="marca" role="status">Aquí se juega con el dedo. En el móvil, soplando.</p></div>
+</div></div>
+<div class="fotos" tabindex="0" role="group" aria-label="Capturas del juego"><div>
+<img src="inicio.webp" alt="Pantalla de inicio de Bubble Blow, con una burbuja grande sobre pinchos de color coral" width="540" height="960" loading="lazy"><img src="a.webp" alt="Partida entre nubes" width="540" height="960" loading="lazy"><img src="b.webp" alt="Partida entre colinas verdes" width="540" height="960" loading="lazy"><img src="c.webp" alt="Partida bajo el agua" width="540" height="960" loading="lazy"><img src="d.webp" alt="Partida de noche, dibujada con líneas finas" width="540" height="960" loading="lazy"><img src="e.webp" alt="Partida junto a un volcán" width="540" height="960" loading="lazy">
+</div></div>
+<div class="datos banda"><div class="ancho">
+<h2>13 mundos que se descubren jugando</h2>
+<p>Cada mundo tiene su dibujo y sus retos, y no sabrás cómo se llama hasta que llegues.</p>
+<dl><div><dt>156 niveles</dt><dd>Del primero, que pasa casi cualquiera, a retos finales muy duros. Esos son opcionales.</dd></div>
+<div><dt>Sopla con cabeza</dt><dd>Hay sitios donde toca soplar fuerte, otros donde toca soplar flojito y alguno donde lo mejor es no soplar.</dd></div>
+<div><dt>Tres estrellas</dt><dd>Termina el nivel y recoge sus 10 burbujitas. Las últimas están donde menos conviene.</dd></div></dl>
+</div></div>
+<div class="claro banda"><div class="ancho">
+<h2>El micrófono, solo para soplar</h2>
+<p>El juego mide la fuerza de tu soplido en el propio móvil. No graba, no guarda sonido y no lo envía.</p>
+<p>Es gratis, con anuncios. Puedes quitarlos para siempre con un único pago.</p>
+<a class="boton" href="privacidad.html">Leer la política de privacidad</a>
+</div></div>
+</main>
+<footer class="banda"><div class="ancho">
+<span>© 2026 Juan Carlos García Sánchez · Jky Development</span>
+<span><a href="mailto:jky.development@gmail.com">jky.development@gmail.com</a></span>
+</div></footer>
+<script>
+{
+const c = document.getElementById('aire'), g = c.getContext('2d'), b = document.getElementById('soplar'), m = document.getElementById('marca');
+const W = 420, H = 420, R = 26, X = 120, SUELO = H - 34;
+c.width = W * 2; c.height = H * 2; g.scale(2, 2);
+let y = 190, v = 0, x = 0, sopla = false, vivo = false, muerto = 0, gotas = 0, record = 0, puestas = [], ultimo = 0, bucle = 0;
+const nubes = [[40, 60, 90], [260, 110, 70], [430, 40, 100]];
+const poner = () => { puestas = []; for (let i = 0; i < 4; i++) puestas.push({ x: 330 + i * 150, y: 90 + Math.random() * 210 }); };
+const nube = (nx, ny, w) => { g.beginPath(); g.roundRect(nx, ny, w, w * .34, w * .17); g.arc(nx + w * .45, ny + w * .1, w * .24, 0, 7); g.fill(); };
+function pintar() {
+  g.fillStyle = '#8fd0e8'; g.fillRect(0, 0, W, H);
+  g.fillStyle = '#cdeaf5';
+  for (const [a, t, w] of nubes) nube(((a - x * .25) % 560 + 560) % 560 - 110, t, w);
+  g.fillStyle = '#ff5a4f'; g.beginPath(); g.moveTo(-40, H);
+  for (let i = -1; i < 15; i++) { const p = i * 34 - (x % 34); g.lineTo(p, H - 6); g.lineTo(p + 17, SUELO); }
+  g.lineTo(W + 40, H - 6); g.lineTo(W + 40, H); g.fill();
+  g.lineWidth = 2.5; g.strokeStyle = '#2a7da6'; g.fillStyle = '#ffffffb0';
+  for (const p of puestas) { g.beginPath(); g.arc(p.x, p.y, 9, 0, 7); g.fill(); g.stroke(); }
+  if (muerto) {
+    g.strokeStyle = '#2a7da6'; g.lineWidth = 4; g.lineCap = 'round';
+    for (let i = 0; i < 8; i++) { const a = i * Math.PI / 4; g.beginPath(); g.moveTo(X + Math.cos(a) * 24, y + Math.sin(a) * 24); g.lineTo(X + Math.cos(a) * 40, y + Math.sin(a) * 40); g.stroke(); }
+    return;
+  }
+  g.fillStyle = '#ffffff99'; g.strokeStyle = '#2a7da6'; g.lineWidth = 4;
+  g.beginPath(); g.arc(X, y, R, 0, 7); g.fill(); g.stroke();
+  g.lineCap = 'round'; g.lineWidth = 6; g.strokeStyle = '#fff'; g.beginPath(); g.arc(X, y, R * .66, 3.4, 4.4); g.stroke();
+  g.lineWidth = 4.5; g.strokeStyle = '#8fd3ee'; g.beginPath(); g.arc(X, y, R * .68, .25, 1.15); g.stroke();
+}
+function paso(t) {
+  const d = Math.min((t - ultimo) / 1000, .04); ultimo = t;
+  v += ((sopla ? -620 : 420) - 1.6 * v) * d; y += v * d; x += 95 * d;
+  if (y < R) { y = R; v = Math.max(v, 0); }
+  for (const p of puestas) {
+    p.x -= 95 * d;
+    if (Math.hypot(p.x - X, p.y - y) < R + 9) { gotas++; record = Math.max(record, gotas); p.x = -99; m.textContent = gotas === 1 ? '1 burbujita' : gotas + ' burbujitas'; }
+    if (p.x < -20) { p.x = Math.max(...puestas.map(q => q.x), W) + 120; p.y = 80 + Math.random() * 230; }
+  }
+  if (y + R * .9 > SUELO + 8) {
+    vivo = false; muerto = t; sopla = false; pintar();
+    b.textContent = 'Otra vez'; m.textContent = '¡Plop! ' + (gotas === 1 ? '1 burbujita' : gotas + ' burbujitas') + (record > gotas ? ', y tu récord es ' + record : '');
+    return;
+  }
+  pintar(); bucle = requestAnimationFrame(paso);
+}
+function empezar() {
+  if (performance.now() - muerto < 350) return;
+  sopla = true;
+  if (vivo) return;
+  if (muerto) { y = 190; v = 0; }
+  muerto = 0; gotas = 0; poner(); vivo = true; b.textContent = 'Mantén pulsado para soplar'; m.textContent = '0 burbujitas';
+  ultimo = performance.now(); cancelAnimationFrame(bucle); bucle = requestAnimationFrame(paso);
+}
+const parar = () => { sopla = false; };
+for (const e of [b, c]) { e.addEventListener('pointerdown', q => { if (q.button) return; q.preventDefault(); b.focus({ preventScroll: true }); empezar(); }); e.addEventListener('contextmenu', q => q.preventDefault()); }
+addEventListener('pointerup', parar); addEventListener('pointercancel', parar); addEventListener('blur', parar);
+b.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); empezar(); } });
+b.addEventListener('keyup', parar);
+poner(); pintar();
+}
+</script>
+</body>
+</html>
